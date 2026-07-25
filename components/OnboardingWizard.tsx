@@ -25,7 +25,8 @@ const TOTAL_STEPS = 5;
 
 export default function OnboardingWizard() {
   const [step, setStep] = useState(1);
-  const [interests, setInterests] = useState<Interest[]>([]);
+  const [interests, setInterests] = useState<string[]>([]);
+  const [customTheme, setCustomTheme] = useState("");
   const [idealDayText, setIdealDayText] = useState("");
   const [usualDayText, setUsualDayText] = useState("");
   const [wakeTime, setWakeTime] = useState("07:00");
@@ -45,6 +46,21 @@ export default function OnboardingWizard() {
     setInterests((prev) =>
       prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id],
     );
+  }
+
+  function addCustomTheme() {
+    const value = customTheme.trim();
+    if (!value) return;
+    if (interests.includes(value)) {
+      setCustomTheme("");
+      return;
+    }
+    setInterests((prev) => [...prev, value]);
+    setCustomTheme("");
+  }
+
+  function removeInterest(id: string) {
+    setInterests((prev) => prev.filter((i) => i !== id));
   }
 
   function updateActivity(idx: number, patch: Partial<ActivityDraft>) {
@@ -128,7 +144,7 @@ export default function OnboardingWizard() {
             Pick a few. Good days get framed as progress toward these — small
             wins early, bigger ones as you level up.
           </p>
-          <div className="grid grid-cols-2 gap-3 mb-8">
+          <div className="grid grid-cols-2 gap-3 mb-4">
             {INTEREST_OPTIONS.map((opt) => (
               <button
                 key={opt.id}
@@ -143,6 +159,58 @@ export default function OnboardingWizard() {
               </button>
             ))}
           </div>
+
+          <div className="mb-3">
+            <span className="block text-xs text-muted mb-2">
+              Don&apos;t see yours? Add your own theme.
+            </span>
+            <div className="flex gap-2">
+              <input
+                value={customTheme}
+                onChange={(e) => setCustomTheme(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addCustomTheme();
+                  }
+                }}
+                placeholder="e.g. chess, cooking, F1, entrepreneurship"
+                className="flex-1 bg-panel border border-border rounded-lg px-3 py-2 text-sm outline-none focus:border-amber"
+              />
+              <button
+                onClick={addCustomTheme}
+                className="border border-border rounded-lg px-4 py-2 text-sm text-text hover:border-amber"
+              >
+                Add
+              </button>
+            </div>
+          </div>
+
+          {interests.filter((i) => !INTEREST_OPTIONS.some((o) => o.id === i))
+            .length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-8">
+              {interests
+                .filter((i) => !INTEREST_OPTIONS.some((o) => o.id === i))
+                .map((custom) => (
+                  <span
+                    key={custom}
+                    className="inline-flex items-center gap-2 bg-amber/10 border border-amber text-amber rounded-full px-3 py-1 text-xs"
+                  >
+                    {custom}
+                    <button
+                      onClick={() => removeInterest(custom)}
+                      className="hover:opacity-70"
+                    >
+                      ✕
+                    </button>
+                  </span>
+                ))}
+            </div>
+          )}
+
+          {interests.filter((i) => !INTEREST_OPTIONS.some((o) => o.id === i))
+            .length === 0 && <div className="mb-8" />}
+
           <button
             disabled={!canGoStep2}
             onClick={() => setStep(2)}
