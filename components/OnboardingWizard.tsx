@@ -1,27 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { INTEREST_OPTIONS, Interest } from "@/lib/rewards-data";
-import { generateDraftTimetable, DraftBlock } from "@/lib/timetable-generator";
+import { useEffect, useState } from "react";
+import { INTEREST_OPTIONS, Interest, deriveUiTheme } from "@/lib/rewards-data";
+import { generateGenericTemplate, DraftBlock } from "@/lib/timetable-generator";
 import { saveOnboarding } from "@/lib/actions/onboarding";
+import Mascot from "@/components/Mascot";
 
-type ActivityDraft = {
-  name: string;
-  category: string;
-  minutesPerDay: number;
-  preferred: "morning" | "afternoon" | "evening" | "any";
-};
-
-const CATEGORY_OPTIONS = [
-  "study",
-  "work",
-  "exercise",
-  "hobby",
-  "chores",
-  "social",
-  "rest",
-];
-const TOTAL_STEPS = 5;
+const TOTAL_STEPS = 4;
 
 export default function OnboardingWizard() {
   const [step, setStep] = useState(1);
@@ -31,14 +16,6 @@ export default function OnboardingWizard() {
   const [usualDayText, setUsualDayText] = useState("");
   const [wakeTime, setWakeTime] = useState("07:00");
   const [sleepTime, setSleepTime] = useState("23:00");
-  const [activities, setActivities] = useState<ActivityDraft[]>([
-    {
-      name: "Deep work / study",
-      category: "study",
-      minutesPerDay: 120,
-      preferred: "morning",
-    },
-  ]);
   const [draft, setDraft] = useState<DraftBlock[]>([]);
   const [saving, setSaving] = useState(false);
 
@@ -63,32 +40,13 @@ export default function OnboardingWizard() {
     setInterests((prev) => prev.filter((i) => i !== id));
   }
 
-  function updateActivity(idx: number, patch: Partial<ActivityDraft>) {
-    setActivities((prev) =>
-      prev.map((a, i) => (i === idx ? { ...a, ...patch } : a)),
-    );
-  }
-
-  function addActivity() {
-    setActivities((prev) => [
-      ...prev,
-      { name: "", category: "study", minutesPerDay: 60, preferred: "any" },
-    ]);
-  }
-
-  function removeActivity(idx: number) {
-    setActivities((prev) => prev.filter((_, i) => i !== idx));
-  }
+  useEffect(() => {
+    document.documentElement.dataset.theme = deriveUiTheme(interests);
+  }, [interests]);
 
   function generatePreview() {
-    const cleanActivities = activities.filter((a) => a.name.trim().length > 0);
-    const generated = generateDraftTimetable({
-      wakeTime,
-      sleepTime,
-      activities: cleanActivities,
-    });
-    setDraft(generated);
-    setStep(5);
+    setDraft(generateGenericTemplate(wakeTime, sleepTime));
+    setStep(4);
   }
 
   function updateDraftBlock(idx: number, patch: Partial<DraftBlock>) {
@@ -99,6 +57,15 @@ export default function OnboardingWizard() {
 
   function removeDraftBlock(idx: number) {
     setDraft((prev) => prev.filter((_, i) => i !== idx));
+  }
+
+  function addDraftBlock() {
+    const last = draft[draft.length - 1];
+    const start = last ? last.end_time : wakeTime;
+    setDraft((prev) => [
+      ...prev,
+      { start_time: start, end_time: start, activity: "", category: "general" },
+    ]);
   }
 
   async function finish() {
@@ -116,10 +83,6 @@ export default function OnboardingWizard() {
   }
 
   const canGoStep2 = interests.length > 0;
-  const canGeneratePreview = useMemo(
-    () => activities.some((a) => a.name.trim().length > 0),
-    [activities],
-  );
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-12">
@@ -134,6 +97,19 @@ export default function OnboardingWizard() {
           />
         </div>
       </div>
+
+      <Mascot
+        message={
+          step === 1
+            ? "Hey, I'm Orbit! Pick what should motivate you — I'll theme your rewards around it."
+            : step === 2
+              ? "No judgment here — tell me what you want, and what's actually happening right now."
+              : step === 3
+                ? "Just roughly — when do you wake up and wind down? I'll sketch a starting skeleton for you to personalize."
+                : "Here's a rough skeleton — rename the blocks to your real activities and adjust times. Make it yours."
+        }
+        mood={step === 4 ? "happy" : step === 2 ? "thinking" : "idle"}
+      />
 
       {step === 1 && (
         <div>
@@ -227,8 +203,8 @@ export default function OnboardingWizard() {
             Tell us about your day
           </h1>
           <p className="text-muted text-sm mb-6">
-            In your own words — this just helps us draft a starter timetable
-            that actually fits you, not a generic template.
+            In your own words — this is what actually shapes your timetable
+            next.
           </p>
           <div className="space-y-5 mb-8">
             <label className="block">
@@ -287,7 +263,9 @@ export default function OnboardingWizard() {
             When does your day start and end?
           </h1>
           <p className="text-muted text-sm mb-6">
-            Roughly when do you wake up and wind down?
+            Roughly when do you wake up and wind down? We&apos;ll sketch a
+            starting skeleton — you fill in the real activities on the next
+            screen.
           </p>
           <div className="flex gap-4 mb-8">
             <label className="flex-1">
@@ -317,104 +295,8 @@ export default function OnboardingWizard() {
               Back
             </button>
             <button
-              onClick={() => setStep(4)}
-              className="bg-amber text-[#12141a] font-medium rounded-lg px-5 py-3 text-sm"
-            >
-              Continue
-            </button>
-          </div>
-        </div>
-      )}
-
-      {step === 4 && (
-        <div>
-          <h1 className="text-2xl font-semibold mb-2">
-            What activities fill your day?
-          </h1>
-          <p className="text-muted text-sm mb-6">
-            List what you want to spend time on. We&apos;ll draft a starter
-            timetable — you can edit everything after.
-          </p>
-          <div className="space-y-3 mb-4">
-            {activities.map((a, idx) => (
-              <div
-                key={idx}
-                className="bg-panel border border-border rounded-lg p-3 flex flex-wrap gap-2 items-center"
-              >
-                <input
-                  placeholder="e.g. CAT quant practice"
-                  value={a.name}
-                  onChange={(e) =>
-                    updateActivity(idx, { name: e.target.value })
-                  }
-                  className="flex-1 min-w-[140px] bg-panel-2 border border-border rounded px-2 py-1.5 text-sm"
-                />
-                <select
-                  value={a.category}
-                  onChange={(e) =>
-                    updateActivity(idx, { category: e.target.value })
-                  }
-                  className="bg-panel-2 border border-border rounded px-2 py-1.5 text-sm"
-                >
-                  {CATEGORY_OPTIONS.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="number"
-                  min={15}
-                  step={15}
-                  value={a.minutesPerDay}
-                  onChange={(e) =>
-                    updateActivity(idx, {
-                      minutesPerDay: Number(e.target.value),
-                    })
-                  }
-                  className="w-20 bg-panel-2 border border-border rounded px-2 py-1.5 text-sm font-data"
-                />
-                <span className="text-xs text-muted">min/day</span>
-                <select
-                  value={a.preferred}
-                  onChange={(e) =>
-                    updateActivity(idx, {
-                      preferred: e.target.value as ActivityDraft["preferred"],
-                    })
-                  }
-                  className="bg-panel-2 border border-border rounded px-2 py-1.5 text-sm"
-                >
-                  <option value="morning">Morning</option>
-                  <option value="afternoon">Afternoon</option>
-                  <option value="evening">Evening</option>
-                  <option value="any">Any time</option>
-                </select>
-                <button
-                  onClick={() => removeActivity(idx)}
-                  className="text-red text-xs px-2 hover:underline"
-                >
-                  Remove
-                </button>
-              </div>
-            ))}
-          </div>
-          <button
-            onClick={addActivity}
-            className="text-amber text-sm mb-8 hover:underline"
-          >
-            + Add another activity
-          </button>
-          <div className="flex gap-3">
-            <button
-              onClick={() => setStep(3)}
-              className="border border-border rounded-lg px-5 py-3 text-sm text-muted hover:text-text"
-            >
-              Back
-            </button>
-            <button
-              disabled={!canGeneratePreview}
               onClick={generatePreview}
-              className="bg-amber text-[#12141a] font-medium rounded-lg px-5 py-3 text-sm disabled:opacity-40"
+              className="bg-amber text-[#12141a] font-medium rounded-lg px-5 py-3 text-sm"
             >
               Generate my starter timetable
             </button>
@@ -422,17 +304,15 @@ export default function OnboardingWizard() {
         </div>
       )}
 
-      {step === 5 && (
+      {step === 4 && (
         <div>
-          <h1 className="text-2xl font-semibold mb-2">
-            Here&apos;s a draft — edit anything
-          </h1>
+          <h1 className="text-2xl font-semibold mb-2">Make this yours</h1>
           <p className="text-muted text-sm mb-6">
-            This is your ideal timetable. Nothing is locked in — adjust times,
-            rename blocks, or remove ones you don&apos;t want. You can keep
-            editing this anytime later too.
+            This is just a rough skeleton. Rename each block to what you
+            actually want to spend that time on, adjust the times, remove what
+            you don&apos;t need, and add anything missing.
           </p>
-          <div className="space-y-2 mb-8">
+          <div className="space-y-2 mb-4">
             {draft.map((b, idx) => (
               <div
                 key={idx}
@@ -460,6 +340,7 @@ export default function OnboardingWizard() {
                   onChange={(e) =>
                     updateDraftBlock(idx, { activity: e.target.value })
                   }
+                  placeholder="What do you actually want to do here?"
                   className="flex-1 min-w-[140px] bg-panel-2 border border-border rounded px-2 py-1.5 text-sm"
                 />
                 <button
@@ -471,9 +352,15 @@ export default function OnboardingWizard() {
               </div>
             ))}
           </div>
+          <button
+            onClick={addDraftBlock}
+            className="text-amber text-sm mb-8 hover:underline"
+          >
+            + Add another block
+          </button>
           <div className="flex gap-3">
             <button
-              onClick={() => setStep(4)}
+              onClick={() => setStep(3)}
               className="border border-border rounded-lg px-5 py-3 text-sm text-muted hover:text-text"
             >
               Back

@@ -34,6 +34,16 @@ function isPresetInterest(interest: string): interest is PresetInterest {
   return PRESET_IDS.has(interest as PresetInterest);
 }
 
+// The app's whole color palette follows whichever preset theme the user
+// picked first (custom typed-in themes don't have a palette, so they're
+// skipped when choosing what styles the UI — they still work for rewards).
+export function deriveUiTheme(
+  interests: string[] | null | undefined,
+): PresetInterest {
+  const found = (interests ?? []).find(isPresetInterest);
+  return found ?? "space";
+}
+
 type RewardEntry = { message: string; fact: string };
 
 // Generic templates for any custom theme the user types in — {theme} gets

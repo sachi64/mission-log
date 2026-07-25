@@ -1,26 +1,50 @@
 "use client";
 
+import { MascotFigure } from "@/components/Mascot";
+
 type RewardResult = {
   matchPercent: number;
   xpEarned: number;
   totalXP: number;
   level: number;
   streak: number;
-  reward: { message: string; fact: string | null; leveledUp: boolean; interest: string };
+  reward: {
+    message: string;
+    fact: string | null;
+    leveledUp: boolean;
+    interest: string;
+  };
 };
 
-export default function RewardModal({ result, onClose }: { result: RewardResult; onClose: () => void }) {
+export default function RewardModal({
+  result,
+  onClose,
+}: {
+  result: RewardResult;
+  onClose: () => void;
+}) {
   const good = result.matchPercent >= 40;
+  const mood = result.reward.leveledUp ? "celebrating" : good ? "happy" : "sad";
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center px-4 z-50">
       <div className="bg-panel border border-border rounded-xl max-w-md w-full p-6 relative">
-        <p className="font-data text-xs tracking-[0.3em] text-amber mb-3">
-          {result.reward.leveledUp ? "LEVEL UP" : good ? "MISSION LOG" : "DAY LOGGED"}
+        <div className="flex justify-center mb-2">
+          <MascotFigure mood={mood} size={72} />
+        </div>
+
+        <p className="font-data text-xs tracking-[0.3em] text-amber mb-3 text-center">
+          {result.reward.leveledUp
+            ? "LEVEL UP"
+            : good
+              ? "MISSION LOG"
+              : "DAY LOGGED"}
         </p>
 
         {result.reward.leveledUp && (
-          <p className="text-2xl font-semibold text-amber mb-2">Level {result.level}</p>
+          <p className="text-2xl font-semibold text-amber mb-2">
+            Level {result.level}
+          </p>
         )}
 
         <p className="text-lg leading-snug mb-4">{result.reward.message}</p>

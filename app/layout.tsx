@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { createClient } from "@/lib/supabase/server";
+import { deriveUiTheme } from "@/lib/rewards-data";
+import ThemeDecor from "@/components/ThemeDecor";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
@@ -20,17 +23,41 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "Mission Log — reward-driven timetable tracker",
-  description: "Track your ideal vs actual day, earn XP and personalized rewards.",
+  description:
+    "Track your ideal vs actual day, earn XP and personalized rewards.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // The whole app's color palette follows the user's chosen reward theme —
+  // signed-out visitors (login page) just get the default "space" look.
+  let theme = "space";
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("interests")
+        .eq("id", user.id)
+        .single();
+      theme = deriveUiTheme(profile?.interests);
+    }
+  } catch {
+    // not signed in / no profile yet — fall back to default theme
+  }
+
   return (
-    <html lang="en">
-      <body className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} antialiased`}>
+    <html lang="en" data-theme={theme}>
+      <body
+        className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} antialiased`}
+      >
+        <ThemeDecor initialTheme={theme} />
         {children}
       </body>
     </html>
