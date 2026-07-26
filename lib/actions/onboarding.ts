@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 
 export async function saveOnboarding(params: {
   interests: string[];
+  struggles: string[];
   idealDayText: string;
   usualDayText: string;
   blocks: DraftBlock[];
@@ -20,6 +21,7 @@ export async function saveOnboarding(params: {
     .from("profiles")
     .update({
       interests: params.interests,
+      struggles: params.struggles,
       ideal_day_text: params.idealDayText,
       usual_day_text: params.usualDayText,
       onboarded: true,

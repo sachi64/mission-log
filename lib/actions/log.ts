@@ -1,8 +1,17 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { computeMatchPercent, computeDayXP, levelFromXP, nextStreak } from "@/lib/xp";
-import { pickReward, pickRecoveryMessage, tierForLevel, Interest } from "@/lib/rewards-data";
+import {
+  computeMatchPercent,
+  computeDayXP,
+  levelFromXP,
+  nextStreak,
+} from "@/lib/xp";
+import {
+  pickPsychReward,
+  pickPsychRecovery,
+  tierForLevel,
+} from "@/lib/psychology-rewards";
 import { revalidatePath } from "next/cache";
 
 export async function addActualBlock(params: {
@@ -45,16 +54,33 @@ export async function finalizeDay(log_date: string) {
   } = await supabase.auth.getUser();
   if (!user) throw new Error("Not authenticated");
 
-  const [{ data: ideal }, { data: actual }, { data: stats }, { data: profile }] = await Promise.all([
-    supabase.from("ideal_blocks").select("start_time,end_time,activity,category").eq("user_id", user.id),
-    supabase.from("actual_blocks").select("start_time,end_time,activity,category").eq("user_id", user.id).eq("log_date", log_date),
+  const [
+    { data: ideal },
+    { data: actual },
+    { data: stats },
+    { data: profile },
+  ] = await Promise.all([
+    supabase
+      .from("ideal_blocks")
+      .select("start_time,end_time,activity,category")
+      .eq("user_id", user.id),
+    supabase
+      .from("actual_blocks")
+      .select("start_time,end_time,activity,category")
+      .eq("user_id", user.id)
+      .eq("log_date", log_date),
     supabase.from("user_stats").select("*").eq("user_id", user.id).single(),
-    supabase.from("profiles").select("interests").eq("id", user.id).single(),
+    supabase.from("profiles").select("struggles").eq("id", user.id).single(),
   ]);
 
   const matchPercent = computeMatchPercent(ideal ?? [], actual ?? []);
   const prevStreak = stats?.current_streak ?? 0;
-  const streak = nextStreak(stats?.last_log_date ?? null, log_date, matchPercent, prevStreak);
+  const streak = nextStreak(
+    stats?.last_log_date ?? null,
+    log_date,
+    matchPercent,
+    prevStreak,
+  );
   const xpEarned = computeDayXP(matchPercent, streak);
 
   const prevTotalXP = stats?.total_xp ?? 0;
@@ -79,24 +105,26 @@ export async function finalizeDay(log_date: string) {
     updated_at: new Date().toISOString(),
   });
 
-  // pick a reward themed to one of the user's interests
-  const interests = (profile?.interests ?? []) as Interest[];
-  const interest: Interest = interests.length > 0 ? interests[Math.floor(Math.random() * interests.length)] : "space";
-
+  const struggles = profile?.struggles ?? [];
   const leveledUp = level > prevLevel;
+
   const reward =
     matchPercent >= 40
-      ? { ...pickReward(interest, level), leveledUp, interest }
-      : { message: pickRecoveryMessage(), fact: null, leveledUp: false, interest };
+      ? { ...pickPsychReward(struggles, level), leveledUp }
+      : {
+          message: pickPsychRecovery(struggles).message,
+          closingLine: "",
+          leveledUp: false,
+        };
 
   if (matchPercent >= 40) {
     await supabase.from("reward_log").insert({
       user_id: user.id,
       level,
       tier: tierForLevel(level),
-      interest,
+      interest: "psych", // kept for schema compatibility with the old interest-based column
       message: reward.message,
-      fact: reward.fact,
+      fact: reward.closingLine || null,
     });
   }
 

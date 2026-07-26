@@ -24,6 +24,19 @@ function sameActivity(a: string, b: string): boolean {
 }
 
 /**
+ * Whether a single actual block overlaps in time with an ideal block of
+ * the same activity — used for instant "nice, that block landed right"
+ * feedback the moment it's logged, separate from the end-of-day tally.
+ */
+export function blockMatchesIdeal(actual: Block, ideal: Block[]): boolean {
+  return ideal.some(
+    (idealBlock) =>
+      sameActivity(idealBlock.activity, actual.activity) &&
+      overlapMinutes(idealBlock, actual) > 0,
+  );
+}
+
+/**
  * Match % for a day = (minutes where actual overlaps an ideal block AND
  * the activity matches) / (total ideal minutes planned for that day).
  * If no ideal blocks exist for the day, match is 0 (nothing to compare against)
@@ -32,7 +45,7 @@ function sameActivity(a: string, b: string): boolean {
 export function computeMatchPercent(ideal: Block[], actual: Block[]): number {
   const idealMinutes = ideal.reduce(
     (sum, b) => sum + (toMinutes(b.end_time) - toMinutes(b.start_time)),
-    0
+    0,
   );
   if (idealMinutes <= 0) return 0;
 
@@ -53,7 +66,10 @@ export function computeMatchPercent(ideal: Block[], actual: Block[]): number {
  * Base XP scales with match %, with a small flat "you showed up and logged it" floor,
  * then streak gives a multiplier bonus so consistency compounds.
  */
-export function computeDayXP(matchPercent: number, currentStreak: number): number {
+export function computeDayXP(
+  matchPercent: number,
+  currentStreak: number,
+): number {
   const SHOW_UP_XP = 5; // logging at all, even a bad day, is worth something
   const scaledXP = Math.round((matchPercent / 100) * 45); // up to 45xp for a perfect day
   const streakBonus = Math.min(30, currentStreak * 2); // streak compounds, capped
@@ -66,7 +82,11 @@ export function computeDayXP(matchPercent: number, currentStreak: number): numbe
  * Level curve: each level needs progressively more XP.
  * Level N requires N * 100 cumulative XP roughly, using a smooth increasing threshold.
  */
-export function levelFromXP(totalXP: number): { level: number; xpIntoLevel: number; xpForNextLevel: number } {
+export function levelFromXP(totalXP: number): {
+  level: number;
+  xpIntoLevel: number;
+  xpForNextLevel: number;
+} {
   let level = 1;
   let remaining = totalXP;
   let threshold = 100;
@@ -78,13 +98,20 @@ export function levelFromXP(totalXP: number): { level: number; xpIntoLevel: numb
   return { level, xpIntoLevel: remaining, xpForNextLevel: threshold };
 }
 
-export function nextStreak(lastLogDate: string | null, today: string, matchPercent: number, prevStreak: number): number {
+export function nextStreak(
+  lastLogDate: string | null,
+  today: string,
+  matchPercent: number,
+  prevStreak: number,
+): number {
   if (matchPercent <= 0) return 0;
   if (!lastLogDate) return 1;
 
   const prev = new Date(lastLogDate);
   const cur = new Date(today);
-  const diffDays = Math.round((cur.getTime() - prev.getTime()) / (1000 * 60 * 60 * 24));
+  const diffDays = Math.round(
+    (cur.getTime() - prev.getTime()) / (1000 * 60 * 60 * 24),
+  );
 
   if (diffDays === 1) return prevStreak + 1;
   if (diffDays === 0) return prevStreak; // same day re-log, don't double count

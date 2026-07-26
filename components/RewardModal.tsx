@@ -8,12 +8,7 @@ type RewardResult = {
   totalXP: number;
   level: number;
   streak: number;
-  reward: {
-    message: string;
-    fact: string | null;
-    leveledUp: boolean;
-    interest: string;
-  };
+  reward: { message: string; closingLine: string; leveledUp: boolean };
 };
 
 export default function RewardModal({
@@ -42,18 +37,17 @@ export default function RewardModal({
         </p>
 
         {result.reward.leveledUp && (
-          <p className="text-2xl font-semibold text-amber mb-2">
+          <p className="text-2xl font-semibold text-amber mb-2 text-center">
             Level {result.level}
           </p>
         )}
 
-        <p className="text-lg leading-snug mb-4">{result.reward.message}</p>
+        <p className="text-lg leading-snug mb-3">{result.reward.message}</p>
 
-        {result.reward.fact && (
-          <div className="bg-panel-2 border border-border rounded-lg p-3 mb-4">
-            <p className="text-xs text-muted mb-1">Fun fact</p>
-            <p className="text-sm">{result.reward.fact}</p>
-          </div>
+        {result.reward.closingLine && (
+          <p className="text-sm font-medium text-amber leading-snug mb-4">
+            {result.reward.closingLine}
+          </p>
         )}
 
         <div className="grid grid-cols-3 gap-2 mb-5 font-data text-center">

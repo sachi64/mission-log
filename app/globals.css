@@ -1,60 +1,16 @@
 @import "tailwindcss";
 
+/* Single warm, light, soothing palette — no per-theme switching, no dark mode. */
 :root {
-  --bg: #12141a;
-  --panel: #191c24;
-  --panel-2: #1f232d;
-  --border: #2a2e3a;
-  --text: #e8e9ed;
-  --muted: #8b90a0;
-  --amber: #ffb020;
-  --teal: #3ecf8e;
-  --red: #ff6b6b;
-}
-
-/* Reward-theme palettes — set data-theme on <html> based on the user's
-   chosen interests. Every bg-amber/text-teal/etc utility in the app
-   resolves through these variables at runtime via Tailwind's inline
-   theme mode, so this is the only place a reskin needs to happen. */
-[data-theme="space"] {
-  --amber: #ffb020;
-  --teal: #3ecf8e;
-  --bg: #12141a;
-}
-[data-theme="movies"] {
-  --amber: #e63946;
-  --teal: #f4c542;
-  --bg: #171012;
-}
-[data-theme="books"] {
-  --amber: #c9a15a;
-  --teal: #7ea87f;
-  --bg: #16130f;
-}
-[data-theme="politics"] {
-  --amber: #d64550;
-  --teal: #4c7ea8;
-  --bg: #12141a;
-}
-[data-theme="music"] {
-  --amber: #b366ff;
-  --teal: #ff5da2;
-  --bg: #150f1a;
-}
-[data-theme="sports"] {
-  --amber: #ff7a29;
-  --teal: #3ecf6e;
-  --bg: #15120e;
-}
-[data-theme="tech"] {
-  --amber: #3e9cff;
-  --teal: #9bff3e;
-  --bg: #0d1420;
-}
-[data-theme="art"] {
-  --amber: #ff6f91;
-  --teal: #8a5cf6;
-  --bg: #140f18;
+  --bg: #faf7f2;
+  --panel: #ffffff;
+  --panel-2: #f4efe6;
+  --border: #e6dfd3;
+  --text: #2b2a28;
+  --muted: #837c70;
+  --amber: #e08e45;
+  --teal: #4e9c82;
+  --red: #d9534f;
 }
 
 @theme inline {
@@ -86,24 +42,23 @@ body {
   font-family: var(--font-body), sans-serif;
   background-image:
     radial-gradient(
-      circle at 15% 0%,
-      color-mix(in srgb, var(--amber) 10%, transparent),
+      circle at 12% 0%,
+      color-mix(in srgb, var(--amber) 7%, transparent),
       transparent 42%
     ),
     radial-gradient(
-      circle at 85% 20%,
-      color-mix(in srgb, var(--teal) 9%, transparent),
+      circle at 88% 15%,
+      color-mix(in srgb, var(--teal) 6%, transparent),
       transparent 42%
     ),
     radial-gradient(
-      circle at 30% 90%,
-      color-mix(in srgb, var(--amber) 6%, transparent),
+      circle at 30% 95%,
+      color-mix(in srgb, var(--amber) 5%, transparent),
       transparent 45%
     );
   background-size: 180% 180%;
   background-attachment: fixed;
-  animation: ambient-drift 28s ease-in-out infinite;
-  transition: background-color 0.6s ease;
+  animation: ambient-drift 30s ease-in-out infinite;
 }
 
 h1,
@@ -119,7 +74,7 @@ h3,
 
 ::selection {
   background: var(--amber);
-  color: #12141a;
+  color: #ffffff;
 }
 
 a:focus-visible,
@@ -128,70 +83,6 @@ input:focus-visible,
 select:focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 2px;
-}
-
-/* Custom cursor, shaped per reward theme (rocket, clapperboard, book, etc.) */
-[data-theme="space"] {
-  cursor:
-    url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyOCIgaGVpZ2h0PSIyOCIgdmlld0JveD0iMCAwIDI4IDI4Ij4KPHBhdGggZD0iTTE0IDIgQzE4IDYgMTkgMTIgMTcgMTggTDExIDE4IEM5IDEyIDEwIDYgMTQgMiBaIiBmaWxsPSIjZmZiMDIwIiBzdHJva2U9IiMxMjE0MWEiIHN0cm9rZS13aWR0aD0iMS4yIi8+CjxjaXJjbGUgY3g9IjE0IiBjeT0iOSIgcj0iMiIgZmlsbD0iIzEyMTQxYSIvPgo8cGF0aCBkPSJNMTEgMTggTDggMjQgTDExIDIyIFoiIGZpbGw9IiNmZmIwMjAiIHN0cm9rZT0iIzEyMTQxYSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxwYXRoIGQ9Ik0xNyAxOCBMMjAgMjQgTDE3IDIyIFoiIGZpbGw9IiNmZmIwMjAiIHN0cm9rZT0iIzEyMTQxYSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxwYXRoIGQ9Ik0xMiAxOSBMMTQgMjYgTDE2IDE5IFoiIGZpbGw9IiNmZjdhMjkiLz4KPC9zdmc+Cg==")
-      4 4,
-    auto;
-}
-[data-theme="movies"] {
-  cursor:
-    url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyOCIgaGVpZ2h0PSIyOCIgdmlld0JveD0iMCAwIDI4IDI4Ij4KPHBvbHlnb24gcG9pbnRzPSIzLDkgNyw0IDEwLDkiIGZpbGw9IiNmNGM1NDIiIHN0cm9rZT0iIzEyMTQxYSIgc3Ryb2tlLXdpZHRoPSIxIi8+Cjxwb2x5Z29uIHBvaW50cz0iMTAsOSAxNCw0IDE3LDkiIGZpbGw9IiNmNGM1NDIiIHN0cm9rZT0iIzEyMTQxYSIgc3Ryb2tlLXdpZHRoPSIxIi8+Cjxwb2x5Z29uIHBvaW50cz0iMTcsOSAyMSw0IDI1LDkiIGZpbGw9IiNmNGM1NDIiIHN0cm9rZT0iIzEyMTQxYSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxyZWN0IHg9IjMiIHk9IjE0IiB3aWR0aD0iMjIiIGhlaWdodD0iMTAiIHJ4PSIxLjUiIGZpbGw9IiNlNjM5NDYiIHN0cm9rZT0iIzEyMTQxYSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KPC9zdmc+Cg==")
-      4 4,
-    auto;
-}
-[data-theme="books"] {
-  cursor:
-    url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyOCIgaGVpZ2h0PSIyOCIgdmlld0JveD0iMCAwIDI4IDI4Ij4KPHBhdGggZD0iTTQgNiBRMTAgMyAxMyA2IEwxMyAyMiBRMTAgMTkgNCAyMiBaIiBmaWxsPSIjYzlhMTVhIiBzdHJva2U9IiMxMjE0MWEiIHN0cm9rZS13aWR0aD0iMS4xIi8+CjxwYXRoIGQ9Ik0yNCA2IFExOCAzIDE1IDYgTDE1IDIyIFExOCAxOSAyNCAyMiBaIiBmaWxsPSIjYzlhMTVhIiBzdHJva2U9IiMxMjE0MWEiIHN0cm9rZS13aWR0aD0iMS4xIi8+Cjwvc3ZnPgo=")
-      4 4,
-    auto;
-}
-[data-theme="politics"] {
-  cursor:
-    url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyOCIgaGVpZ2h0PSIyOCIgdmlld0JveD0iMCAwIDI4IDI4Ij4KPGxpbmUgeDE9IjYiIHkxPSIzIiB4Mj0iNiIgeTI9IjI1IiBzdHJva2U9IiMxMjE0MWEiIHN0cm9rZS13aWR0aD0iMiIvPgo8cGF0aCBkPSJNNiA0IEwyMiA4IEw2IDEyIFoiIGZpbGw9IiNkNjQ1NTAiIHN0cm9rZT0iIzEyMTQxYSIgc3Ryb2tlLXdpZHRoPSIxIi8+Cjwvc3ZnPgo=")
-      4 4,
-    auto;
-}
-[data-theme="music"] {
-  cursor:
-    url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyOCIgaGVpZ2h0PSIyOCIgdmlld0JveD0iMCAwIDI4IDI4Ij4KPGNpcmNsZSBjeD0iOCIgY3k9IjIwIiByPSI0IiBmaWxsPSIjYjM2NmZmIiBzdHJva2U9IiMxMjE0MWEiIHN0cm9rZS13aWR0aD0iMS4xIi8+CjxyZWN0IHg9IjExIiB5PSI0IiB3aWR0aD0iMiIgaGVpZ2h0PSIxNyIgZmlsbD0iIzEyMTQxYSIvPgo8cGF0aCBkPSJNMTMgNCBDMTggNiAxOSAxMCAxMyAxMiBaIiBmaWxsPSIjZmY1ZGEyIiBzdHJva2U9IiMxMjE0MWEiIHN0cm9rZS13aWR0aD0iMSIvPgo8L3N2Zz4K")
-      4 4,
-    auto;
-}
-[data-theme="sports"] {
-  cursor:
-    url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyOCIgaGVpZ2h0PSIyOCIgdmlld0JveD0iMCAwIDI4IDI4Ij4KPHBhdGggZD0iTTggNCBIMjAgVjEwIFEyMCAxNiAxNCAxNiBROCAxNiA4IDEwIFoiIGZpbGw9IiNmZjdhMjkiIHN0cm9rZT0iIzEyMTQxYSIgc3Ryb2tlLXdpZHRoPSIxLjEiLz4KPHJlY3QgeD0iMTIiIHk9IjE2IiB3aWR0aD0iNCIgaGVpZ2h0PSI1IiBmaWxsPSIjZmY3YTI5IiBzdHJva2U9IiMxMjE0MWEiIHN0cm9rZS13aWR0aD0iMSIvPgo8cmVjdCB4PSI5IiB5PSIyMSIgd2lkdGg9IjEwIiBoZWlnaHQ9IjMiIHJ4PSIxIiBmaWxsPSIjZmY3YTI5IiBzdHJva2U9IiMxMjE0MWEiIHN0cm9rZS13aWR0aD0iMSIvPgo8cGF0aCBkPSJNOCA1IEM0IDUgNCAxMSA4IDExIiBmaWxsPSJub25lIiBzdHJva2U9IiMxMjE0MWEiIHN0cm9rZS13aWR0aD0iMS4yIi8+CjxwYXRoIGQ9Ik0yMCA1IEMyNCA1IDI0IDExIDIwIDExIiBmaWxsPSJub25lIiBzdHJva2U9IiMxMjE0MWEiIHN0cm9rZS13aWR0aD0iMS4yIi8+Cjwvc3ZnPgo=")
-      4 4,
-    auto;
-}
-[data-theme="tech"] {
-  cursor:
-    url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyOCIgaGVpZ2h0PSIyOCIgdmlld0JveD0iMCAwIDI4IDI4Ij4KPHJlY3QgeD0iNiIgeT0iNiIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiByeD0iMiIgZmlsbD0iIzNlOWNmZiIgc3Ryb2tlPSIjMTIxNDFhIiBzdHJva2Utd2lkdGg9IjEuMiIvPgo8Y2lyY2xlIGN4PSIxNCIgY3k9IjE0IiByPSIzIiBmaWxsPSIjMTIxNDFhIi8+CjxsaW5lIHgxPSI5IiB5MT0iMiIgeDI9IjkiIHkyPSI2IiBzdHJva2U9IiMxMjE0MWEiIHN0cm9rZS13aWR0aD0iMS4yIi8+CjxsaW5lIHgxPSIxNCIgeTE9IjIiIHgyPSIxNCIgeTI9IjYiIHN0cm9rZT0iIzEyMTQxYSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KPGxpbmUgeDE9IjE5IiB5MT0iMiIgeDI9IjE5IiB5Mj0iNiIgc3Ryb2tlPSIjMTIxNDFhIiBzdHJva2Utd2lkdGg9IjEuMiIvPgo8bGluZSB4MT0iOSIgeTE9IjIyIiB4Mj0iOSIgeTI9IjI2IiBzdHJva2U9IiMxMjE0MWEiIHN0cm9rZS13aWR0aD0iMS4yIi8+CjxsaW5lIHgxPSIxNCIgeTE9IjIyIiB4Mj0iMTQiIHkyPSIyNiIgc3Ryb2tlPSIjMTIxNDFhIiBzdHJva2Utd2lkdGg9IjEuMiIvPgo8bGluZSB4MT0iMTkiIHkxPSIyMiIgeDI9IjE5IiB5Mj0iMjYiIHN0cm9rZT0iIzEyMTQxYSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KPC9zdmc+Cg==")
-      4 4,
-    auto;
-}
-[data-theme="art"] {
-  cursor:
-    url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyOCIgaGVpZ2h0PSIyOCIgdmlld0JveD0iMCAwIDI4IDI4Ij4KPHBhdGggZD0iTTIwIDQgTDI0IDggTDE0IDE4IEwxMCAxNCBaIiBmaWxsPSIjZmY2ZjkxIiBzdHJva2U9IiMxMjE0MWEiIHN0cm9rZS13aWR0aD0iMSIvPgo8cGF0aCBkPSJNMTAgMTQgTDYgMjQgTDEyIDIwIFoiIGZpbGw9IiM4YTVjZjYiIHN0cm9rZT0iIzEyMTQxYSIgc3Ryb2tlLXdpZHRoPSIxIi8+Cjwvc3ZnPgo=")
-      4 4,
-    auto;
-}
-
-/* Interactive/text elements keep sensible native cursors regardless of theme */
-button,
-a,
-[role="button"],
-select,
-summary,
-label[for] {
-  cursor: pointer;
-}
-input,
-textarea {
-  cursor: text;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -205,28 +96,65 @@ textarea {
 @keyframes ambient-drift {
   0% {
     background-position:
-      15% 0%,
-      85% 20%,
-      30% 90%;
+      12% 0%,
+      88% 15%,
+      30% 95%;
   }
   33% {
     background-position:
-      25% 15%,
-      70% 35%,
-      45% 75%;
+      22% 12%,
+      74% 30%,
+      45% 78%;
   }
   66% {
     background-position:
-      10% 25%,
-      80% 5%,
-      55% 95%;
+      8% 22%,
+      82% 4%,
+      55% 98%;
   }
   100% {
     background-position:
-      15% 0%,
-      85% 20%,
-      30% 90%;
+      12% 0%,
+      88% 15%,
+      30% 95%;
   }
+}
+
+/* Global liveliness — every button gets real hover/press feedback */
+button:not(:disabled),
+a,
+[role="button"] {
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    filter 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+button:not(:disabled):hover,
+[role="button"]:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+button:not(:disabled):active,
+[role="button"]:active {
+  transform: translateY(0) scale(0.97);
+  filter: brightness(0.98);
+}
+button:disabled {
+  transition: opacity 0.15s ease;
+}
+
+/* Interactive cards (onboarding options, list rows) get a gentle lift */
+.interactive-card {
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+.interactive-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(43, 42, 40, 0.06);
 }
 
 /* Mascot */
@@ -285,6 +213,23 @@ textarea {
     transform: translateY(-3px) rotate(3deg);
   }
 }
+@keyframes mascot-poke {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.15, 0.85) rotate(-6deg);
+  }
+  50% {
+    transform: scale(0.9, 1.1) rotate(5deg);
+  }
+  75% {
+    transform: scale(1.08, 0.94) rotate(-2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
 @keyframes bubble-pop {
   0% {
     opacity: 0;
@@ -310,6 +255,9 @@ textarea {
 .mascot-sad {
   animation: mascot-droop 3s ease-in-out infinite;
 }
+.mascot-poking {
+  animation: mascot-poke 0.5s ease-in-out;
+}
 .mascot-eye {
   animation: mascot-blink 4.5s ease-in-out infinite;
   transform-origin: center;
@@ -317,175 +265,13 @@ textarea {
 .mascot-eye-group {
   transition: transform 0.12s ease-out;
 }
+.mascot-wrap {
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.mascot-wrap:hover {
+  transform: scale(1.06);
+}
 .bubble-pop {
   animation: bubble-pop 0.25s ease-out;
-}
-
-/* Theme scenes */
-@keyframes star-twinkle {
-  0%,
-  100% {
-    opacity: var(--twinkle-min, 0.2);
-    transform: scale(0.85);
-  }
-  50% {
-    opacity: var(--twinkle-max, 1);
-    transform: scale(1.15);
-  }
-}
-@keyframes shooting-star {
-  0% {
-    transform: translate(0, 0);
-    opacity: 0;
-  }
-  5% {
-    opacity: 1;
-  }
-  25% {
-    transform: translate(-38vw, 22vh);
-    opacity: 0;
-  }
-  100% {
-    transform: translate(-38vw, 22vh);
-    opacity: 0;
-  }
-}
-@keyframes rise-fade {
-  0% {
-    transform: translateY(0) rotate(0deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: var(--rise-opacity, 0.35);
-  }
-  85% {
-    opacity: var(--rise-opacity, 0.35);
-  }
-  100% {
-    transform: translateY(-115vh) rotate(12deg);
-    opacity: 0;
-  }
-}
-@keyframes fall-fade {
-  0% {
-    transform: translateY(-10vh);
-    opacity: 0;
-  }
-  10% {
-    opacity: var(--fall-opacity, 0.5);
-  }
-  90% {
-    opacity: var(--fall-opacity, 0.5);
-  }
-  100% {
-    transform: translateY(115vh);
-    opacity: 0;
-  }
-}
-@keyframes beam-sweep {
-  0%,
-  100% {
-    transform: rotate(-12deg) translateX(-6%);
-    opacity: 0.5;
-  }
-  50% {
-    transform: rotate(10deg) translateX(6%);
-    opacity: 0.85;
-  }
-}
-@keyframes grain-flicker {
-  0%,
-  100% {
-    opacity: 0.05;
-  }
-  50% {
-    opacity: 0.09;
-  }
-}
-@keyframes sprocket-scroll {
-  0% {
-    background-position-x: 0;
-  }
-  100% {
-    background-position-x: -120px;
-  }
-}
-@keyframes eq-bounce {
-  0%,
-  100% {
-    transform: scaleY(0.25);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-@keyframes blob-morph {
-  0%,
-  100% {
-    border-radius: 42% 58% 65% 35% / 45% 40% 60% 55%;
-    transform: scale(1) rotate(0deg);
-  }
-  33% {
-    border-radius: 60% 40% 35% 65% / 55% 65% 35% 45%;
-    transform: scale(1.08) rotate(8deg);
-  }
-  66% {
-    border-radius: 35% 65% 55% 45% / 40% 50% 50% 60%;
-    transform: scale(0.95) rotate(-6deg);
-  }
-}
-@keyframes flag-wave {
-  0%,
-  100% {
-    transform: skewY(0deg) scaleX(1);
-  }
-  50% {
-    transform: skewY(2.5deg) scaleX(1.02);
-  }
-}
-@keyframes court-line-pulse {
-  0%,
-  100% {
-    opacity: 0.12;
-  }
-  50% {
-    opacity: 0.22;
-  }
-}
-
-.theme-star {
-  animation: star-twinkle ease-in-out infinite;
-}
-.theme-shooting-star {
-  animation: shooting-star linear infinite;
-}
-.theme-rise {
-  animation: rise-fade linear infinite;
-}
-.theme-fall {
-  animation: fall-fade linear infinite;
-}
-.theme-beam {
-  animation: beam-sweep 9s ease-in-out infinite;
-  transform-origin: top center;
-}
-.theme-grain {
-  animation: grain-flicker 1.4s steps(4) infinite;
-}
-.theme-filmstrip {
-  animation: sprocket-scroll 6s linear infinite;
-}
-.theme-eq-bar {
-  animation: eq-bounce ease-in-out infinite;
-  transform-origin: bottom;
-}
-.theme-blob {
-  animation: blob-morph ease-in-out infinite;
-}
-.theme-flag {
-  animation: flag-wave 3.5s ease-in-out infinite;
-  transform-origin: left center;
-}
-.theme-court-line {
-  animation: court-line-pulse 4s ease-in-out infinite;
 }

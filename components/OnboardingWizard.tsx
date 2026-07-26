@@ -2,16 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { INTEREST_OPTIONS, Interest, deriveUiTheme } from "@/lib/rewards-data";
+import { STRUGGLE_OPTIONS } from "@/lib/psychology-rewards";
 import { generateGenericTemplate, DraftBlock } from "@/lib/timetable-generator";
 import { saveOnboarding } from "@/lib/actions/onboarding";
 import Mascot from "@/components/Mascot";
 
-const TOTAL_STEPS = 4;
+const TOTAL_STEPS = 5;
 
 export default function OnboardingWizard() {
   const [step, setStep] = useState(1);
   const [interests, setInterests] = useState<string[]>([]);
   const [customTheme, setCustomTheme] = useState("");
+  const [struggles, setStruggles] = useState<string[]>([]);
+  const [customStruggle, setCustomStruggle] = useState("");
   const [idealDayText, setIdealDayText] = useState("");
   const [usualDayText, setUsualDayText] = useState("");
   const [wakeTime, setWakeTime] = useState("07:00");
@@ -44,9 +47,30 @@ export default function OnboardingWizard() {
     document.documentElement.dataset.theme = deriveUiTheme(interests);
   }, [interests]);
 
+  function toggleStruggle(id: string) {
+    setStruggles((prev) =>
+      prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id],
+    );
+  }
+
+  function addCustomStruggle() {
+    const value = customStruggle.trim();
+    if (!value) return;
+    if (struggles.includes(value)) {
+      setCustomStruggle("");
+      return;
+    }
+    setStruggles((prev) => [...prev, value]);
+    setCustomStruggle("");
+  }
+
+  function removeStruggle(id: string) {
+    setStruggles((prev) => prev.filter((s) => s !== id));
+  }
+
   function generatePreview() {
     setDraft(generateGenericTemplate(wakeTime, sleepTime));
-    setStep(4);
+    setStep(5);
   }
 
   function updateDraftBlock(idx: number, patch: Partial<DraftBlock>) {
@@ -73,6 +97,7 @@ export default function OnboardingWizard() {
     try {
       await saveOnboarding({
         interests,
+        struggles,
         idealDayText,
         usualDayText,
         blocks: draft,
@@ -101,24 +126,28 @@ export default function OnboardingWizard() {
       <Mascot
         message={
           step === 1
-            ? "Hey, I'm Orbit! Pick what should motivate you — I'll theme your rewards around it."
+            ? "Hey, I'm Orbit! Pick what should style the app — this is just the look, not the point."
             : step === 2
-              ? "No judgment here — tell me what you want, and what's actually happening right now."
+              ? "This part actually matters. What do you feel like gets in your own way?"
               : step === 3
-                ? "Just roughly — when do you wake up and wind down? I'll sketch a starting skeleton for you to personalize."
-                : "Here's a rough skeleton — rename the blocks to your real activities and adjust times. Make it yours."
+                ? "No judgment here — tell me what you want, and what's actually happening right now."
+                : step === 4
+                  ? "Just roughly — when do you wake up and wind down? I'll sketch a starting skeleton for you to personalize."
+                  : "Here's a rough skeleton — rename the blocks to your real activities and adjust times. Make it yours."
         }
-        mood={step === 4 ? "happy" : step === 2 ? "thinking" : "idle"}
+        mood={
+          step === 5 ? "happy" : step === 2 || step === 3 ? "thinking" : "idle"
+        }
       />
 
       {step === 1 && (
         <div>
           <h1 className="text-2xl font-semibold mb-2">
-            What do you want your rewards themed around?
+            What should style the app?
           </h1>
           <p className="text-muted text-sm mb-6">
-            Pick a few. Good days get framed as progress toward these — small
-            wins early, bigger ones as you level up.
+            Just the look and feel — colors, icons, the little touches. Pick a
+            few.
           </p>
           <div className="grid grid-cols-2 gap-3 mb-4">
             {INTEREST_OPTIONS.map((opt) => (
@@ -138,7 +167,7 @@ export default function OnboardingWizard() {
 
           <div className="mb-3">
             <span className="block text-xs text-muted mb-2">
-              Don&apos;t see yours? Add your own theme.
+              Don&apos;t see yours? Add your own.
             </span>
             <div className="flex gap-2">
               <input
@@ -200,6 +229,99 @@ export default function OnboardingWizard() {
       {step === 2 && (
         <div>
           <h1 className="text-2xl font-semibold mb-2">
+            What do you feel like you struggle with?
+          </h1>
+          <p className="text-muted text-sm mb-6">
+            Be honest. Every time you do something that actually pushes against
+            this, that&apos;s what your rewards will speak to directly.
+          </p>
+          <div className="grid grid-cols-1 gap-2 mb-4">
+            {STRUGGLE_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                onClick={() => toggleStruggle(opt.id)}
+                className={`text-left px-4 py-3 rounded-lg border text-sm transition ${
+                  struggles.includes(opt.id)
+                    ? "border-amber bg-amber/10 text-amber"
+                    : "border-border bg-panel text-text hover:border-muted"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="mb-3">
+            <span className="block text-xs text-muted mb-2">
+              Something else? Say it in your own words.
+            </span>
+            <div className="flex gap-2">
+              <input
+                value={customStruggle}
+                onChange={(e) => setCustomStruggle(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addCustomStruggle();
+                  }
+                }}
+                placeholder="e.g. overthinking everything, staying consistent, following through"
+                className="flex-1 bg-panel border border-border rounded-lg px-3 py-2 text-sm outline-none focus:border-amber"
+              />
+              <button
+                onClick={addCustomStruggle}
+                className="border border-border rounded-lg px-4 py-2 text-sm text-text hover:border-amber"
+              >
+                Add
+              </button>
+            </div>
+          </div>
+
+          {struggles.filter((s) => !STRUGGLE_OPTIONS.some((o) => o.id === s))
+            .length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-8">
+              {struggles
+                .filter((s) => !STRUGGLE_OPTIONS.some((o) => o.id === s))
+                .map((custom) => (
+                  <span
+                    key={custom}
+                    className="inline-flex items-center gap-2 bg-amber/10 border border-amber text-amber rounded-full px-3 py-1 text-xs"
+                  >
+                    {custom}
+                    <button
+                      onClick={() => removeStruggle(custom)}
+                      className="hover:opacity-70"
+                    >
+                      ✕
+                    </button>
+                  </span>
+                ))}
+            </div>
+          )}
+
+          {struggles.filter((s) => !STRUGGLE_OPTIONS.some((o) => o.id === s))
+            .length === 0 && <div className="mb-8" />}
+
+          <div className="flex gap-3">
+            <button
+              onClick={() => setStep(1)}
+              className="border border-border rounded-lg px-5 py-3 text-sm text-muted hover:text-text"
+            >
+              Back
+            </button>
+            <button
+              onClick={() => setStep(3)}
+              className="bg-amber text-[#12141a] font-medium rounded-lg px-5 py-3 text-sm"
+            >
+              Continue
+            </button>
+          </div>
+        </div>
+      )}
+
+      {step === 3 && (
+        <div>
+          <h1 className="text-2xl font-semibold mb-2">
             Tell us about your day
           </h1>
           <p className="text-muted text-sm mb-6">
@@ -242,13 +364,13 @@ export default function OnboardingWizard() {
           </div>
           <div className="flex gap-3">
             <button
-              onClick={() => setStep(1)}
+              onClick={() => setStep(2)}
               className="border border-border rounded-lg px-5 py-3 text-sm text-muted hover:text-text"
             >
               Back
             </button>
             <button
-              onClick={() => setStep(3)}
+              onClick={() => setStep(4)}
               className="bg-amber text-[#12141a] font-medium rounded-lg px-5 py-3 text-sm"
             >
               Continue
@@ -257,7 +379,7 @@ export default function OnboardingWizard() {
         </div>
       )}
 
-      {step === 3 && (
+      {step === 4 && (
         <div>
           <h1 className="text-2xl font-semibold mb-2">
             When does your day start and end?
@@ -289,7 +411,7 @@ export default function OnboardingWizard() {
           </div>
           <div className="flex gap-3">
             <button
-              onClick={() => setStep(2)}
+              onClick={() => setStep(3)}
               className="border border-border rounded-lg px-5 py-3 text-sm text-muted hover:text-text"
             >
               Back
@@ -304,7 +426,7 @@ export default function OnboardingWizard() {
         </div>
       )}
 
-      {step === 4 && (
+      {step === 5 && (
         <div>
           <h1 className="text-2xl font-semibold mb-2">Make this yours</h1>
           <p className="text-muted text-sm mb-6">
@@ -360,7 +482,7 @@ export default function OnboardingWizard() {
           </button>
           <div className="flex gap-3">
             <button
-              onClick={() => setStep(3)}
+              onClick={() => setStep(4)}
               className="border border-border rounded-lg px-5 py-3 text-sm text-muted hover:text-text"
             >
               Back
